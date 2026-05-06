@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Junior's Qatar Bot</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;background:#f0f0f0;}
+.root{display:flex;flex-direction:column;min-height:100vh;}
+.tab-bar{display:flex;border-bottom:.5px solid #ddd;background:#fff;position:sticky;top:0;z-index:10;}
+.tab{flex:1;padding:11px 4px;font-size:12px;text-align:center;cursor:pointer;color:#888;border-bottom:2px solid transparent;background:transparent;border-top:none;border-left:none;border-right:none;font-family:inherit;}
+.tab.on{color:#d62828;border-bottom-color:#d62828;}
+.view{display:none;}.view.on{display:flex;}
+.phones-view{justify-content:center;gap:20px;padding:16px 8px;flex-wrap:wrap;background:#f0f0f0;}
+.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.plabel{font-size:11px;font-weight:600;color:#666;letter-spacing:.05em;}
+.phone{width:290px;height:630px;border-radius:36px;border:7px solid #1a1a1a;background:#1a1a1a;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35);}
+.notch{height:24px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nb{width:80px;height:4px;background:#333;border-radius:2px;}
+.screen{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.wa-hd{background:#075e54;padding:8px 10px;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.wa-av{width:34px;height:34px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0;}
+.wa-nm{color:#fff;font-size:13px;font-weight:600;}.wa-st{color:rgba(255,255,255,.7);font-size:10px;}
+.wa-ic{margin-left:auto;display:flex;gap:12px;color:rgba(255,255,255,.85);font-size:15px;}
+.ig-hd{background:#fff;border-bottom:.5px solid #dbdbdb;padding:9px 10px;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.ig-av-ring{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);padding:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ig-av-in{width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:#bc1888;font-size:10px;font-weight:700;}
+.ig-nm{font-size:13px;font-weight:600;color:#000;}.ig-st{font-size:10px;color:#8e8e8e;}
+.ig-ic{margin-left:auto;display:flex;gap:12px;color:#000;font-size:15px;}
+.cs{flex:1;overflow-y:auto;padding:7px 8px;display:flex;flex-direction:column;gap:4px;}
+.cs::-webkit-scrollbar{width:2px;}.cs::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:1px;}
+.wa-bg{background:#e5ddd5;}.ig-bg{background:#fafafa;}
+.br{display:flex;margin-bottom:1px;}.br.bot{justify-content:flex-start;}.br.usr{justify-content:flex-end;}
+.wb{background:#fff;border-radius:0 8px 8px 8px;padding:6px 9px;max-width:225px;font-size:11px;line-height:1.45;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.wu{background:#dcf8c6;border-radius:8px 0 8px 8px;padding:6px 9px;max-width:205px;font-size:11px;line-height:1.45;color:#111;}
+.ib{background:#efefef;border-radius:18px 18px 18px 4px;padding:7px 12px;max-width:225px;font-size:11px;line-height:1.45;color:#000;}
+.iu{background:#3797f0;border-radius:18px 18px 4px 18px;padding:7px 12px;max-width:205px;font-size:11px;line-height:1.45;color:#fff;}
+.wt{font-size:9px;color:#999;text-align:right;margin-top:2px;}.wtk{color:#34b7f1;}
+.wqw{display:flex;flex-wrap:wrap;gap:4px;max-width:225px;margin-top:4px;}
+.wq{font-size:10px;padding:4px 8px;border-radius:16px;border:1px solid #25d366;color:#075e54;background:#fff;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s;}
+.wq:hover{background:#25d366;color:#fff;}
+.iqw{display:flex;flex-wrap:wrap;gap:4px;max-width:225px;margin-top:4px;}
+.iq{font-size:10px;padding:4px 8px;border-radius:16px;border:1px solid #c7c7c7;color:#3797f0;background:#fff;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s;}
+.iq:hover{background:#3797f0;color:#fff;}
+.menu-list{background:#fff;border-radius:10px;max-width:225px;margin-top:4px;border:.5px solid #ddd;overflow:hidden;}
+.menu-list-ig{background:#f5f5f5;border-radius:14px;max-width:225px;margin-top:4px;overflow:hidden;}
+.mcat-hd{font-size:9.5px;font-weight:800;padding:5px 9px 3px;background:#f0f0f0;color:#444;letter-spacing:.07em;text-transform:uppercase;}
+.mcat-hd-ig{font-size:9.5px;font-weight:800;padding:5px 9px 3px;background:#e8e8e8;color:#444;letter-spacing:.07em;text-transform:uppercase;}
+.mrow{display:flex;align-items:center;padding:5px 8px;border-top:.5px solid #f0f0f0;gap:4px;background:#fff;}
+.mrow.disabled{opacity:.4;pointer-events:none;}
+.mrow-ig{display:flex;align-items:center;padding:5px 8px;border-top:.5px solid #e5e5e5;gap:4px;background:#f5f5f5;}
+.mrow-ig.disabled{opacity:.4;pointer-events:none;}
+.mi-lbl{flex:1;min-width:0;}
+.mi-n{font-size:10px;font-weight:700;color:#111;line-height:1.3;}
+.mi-p{font-size:9px;color:#25d366;margin-top:1px;font-weight:600;}
+.mi-p-ig{font-size:9px;color:#3797f0;margin-top:1px;font-weight:600;}
+.qc{display:flex;align-items:center;gap:3px;flex-shrink:0;}
+.qb{width:19px;height:19px;border-radius:50%;border:1.5px solid #25d366;background:#fff;color:#075e54;font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;padding:0;font-weight:700;}
+.qb-ig{width:19px;height:19px;border-radius:50%;border:1.5px solid #3797f0;background:#fff;color:#3797f0;font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;padding:0;font-weight:700;}
+.qn{font-size:10px;font-weight:700;color:#111;min-width:14px;text-align:center;}
+.ab{font-size:9px;padding:3px 7px;border-radius:10px;border:1.5px solid #25d366;color:#075e54;background:#fff;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit;font-weight:600;}
+.ab:hover{background:#25d366;color:#fff;}
+.ab-ig{font-size:9px;padding:3px 7px;border-radius:10px;border:1.5px solid #3797f0;color:#3797f0;background:#fff;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit;font-weight:600;}
+.ab-ig:hover{background:#3797f0;color:#fff;}
+.opc{background:#fff;border-radius:10px;max-width:225px;margin-top:4px;border:.5px solid #ddd;padding:9px;}
+.opc-ig{background:#f0f0f0;border-radius:14px;max-width:225px;margin-top:4px;padding:9px;}
+.opc-t{font-size:10px;font-weight:700;color:#111;margin-bottom:6px;}
+.opc-r{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:.5px solid #f0f0f0;}
+.opc-r:last-of-type{border-bottom:none;}
+.opc-n{font-size:10px;font-weight:600;color:#333;}
+.opc-pr{font-size:10px;color:#25d366;font-weight:700;margin-right:5px;}
+.opc-pr-ig{font-size:10px;color:#3797f0;font-weight:700;margin-right:5px;}
+.opc-pk{font-size:9px;padding:3px 8px;border-radius:10px;border:1.5px solid #25d366;background:#fff;color:#075e54;cursor:pointer;font-family:inherit;font-weight:600;}
+.opc-pk:hover{background:#25d366;color:#fff;}
+.opc-pk-ig{font-size:9px;padding:3px 8px;border-radius:10px;border:1.5px solid #3797f0;background:#fff;color:#3797f0;cursor:pointer;font-family:inherit;font-weight:600;}
+.opc-pk-ig:hover{background:#3797f0;color:#fff;}
+.upc{background:linear-gradient(135deg,#fffde7,#fff8e1);border-radius:10px;max-width:225px;margin-top:4px;border:1px solid #ffc107;padding:9px;}
+.upc-ig{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border-radius:14px;max-width:225px;margin-top:4px;border:1px solid #81c784;padding:9px;}
+.upc-t{font-size:10px;font-weight:700;color:#e65100;margin-bottom:3px;}
+.upc-t-ig{font-size:10px;font-weight:700;color:#2e7d32;margin-bottom:3px;}
+.upc-i{font-size:11px;font-weight:600;color:#111;margin-bottom:5px;}
+.brc{background:#fff;border-radius:10px;max-width:225px;margin-top:4px;border:.5px solid #ddd;overflow:hidden;}
+.brc-ig{background:#f5f5f5;border-radius:14px;max-width:225px;margin-top:4px;overflow:hidden;}
+.brr{display:flex;align-items:flex-start;justify-content:space-between;padding:7px 10px;border-bottom:.5px solid #f0f0f0;cursor:pointer;gap:6px;}
+.brr:last-child{border-bottom:none;}.brr:hover{background:#f9f9f9;}
+.brr-ig{display:flex;align-items:flex-start;justify-content:space-between;padding:7px 10px;border-bottom:.5px solid #e5e5e5;cursor:pointer;gap:6px;}
+.brr-ig:last-child{border-bottom:none;}
+.br-n{font-size:10px;font-weight:700;color:#111;}.br-s{font-size:9px;color:#888;margin-top:1px;line-height:1.3;}
+.br-pk{font-size:9px;padding:3px 8px;border-radius:10px;border:1.5px solid #25d366;color:#075e54;background:#fff;cursor:pointer;font-family:inherit;flex-shrink:0;margin-top:2px;}
+.br-pk:hover{background:#25d366;color:#fff;}
+.br-pk-ig{font-size:9px;padding:3px 8px;border-radius:10px;border:1.5px solid #3797f0;color:#3797f0;background:#fff;cursor:pointer;font-family:inherit;flex-shrink:0;margin-top:2px;}
+.br-pk-ig:hover{background:#3797f0;color:#fff;}
+.ob{background:#fff;border-radius:10px;padding:9px;max-width:225px;margin-top:4px;border:.5px solid #ddd;}
+.ob-ig{background:#efefef;border-radius:14px;padding:9px;max-width:225px;margin-top:4px;}
+.ob-t{font-size:10px;font-weight:700;color:#111;margin-bottom:5px;}
+.ob-r{display:flex;justify-content:space-between;font-size:9px;color:#444;padding:2px 0;}
+.ob-m{font-size:9px;color:#888;padding:2px 0;line-height:1.4;}
+.ob-tot{display:flex;justify-content:space-between;font-size:10px;font-weight:700;border-top:.5px solid #e5e5e5;margin-top:5px;padding-top:5px;}
+.ob-tot-ig{display:flex;justify-content:space-between;font-size:10px;font-weight:700;border-top:.5px solid #ccc;margin-top:5px;padding-top:5px;}
+.pb-wa{background:#25d366;color:#fff;border:none;border-radius:7px;padding:7px;font-size:10px;cursor:pointer;width:100%;margin-top:5px;font-family:inherit;font-weight:600;}
+.pb-ig{background:#3797f0;color:#fff;border:none;border-radius:7px;padding:7px;font-size:10px;cursor:pointer;width:100%;margin-top:5px;font-family:inherit;font-weight:600;}
+.wa-in-bar{background:#f0f0f0;padding:6px 8px;display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.wa-in{flex:1;background:#fff;border-radius:20px;border:none;padding:6px 12px;font-size:11px;outline:none;font-family:inherit;color:#111;}
+.wa-sb{width:32px;height:32px;border-radius:50%;background:#25d366;border:none;cursor:pointer;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ig-in-bar{border-top:.5px solid #dbdbdb;padding:7px 10px;display:flex;align-items:center;gap:7px;flex-shrink:0;background:#fff;}
+.ig-in{flex:1;border:.5px solid #dbdbdb;border-radius:20px;padding:6px 12px;font-size:11px;outline:none;font-family:inherit;color:#000;}
+.ig-sb{color:#3797f0;font-size:12px;font-weight:700;background:none;border:none;cursor:pointer;font-family:inherit;}
+.td{width:5px;height:5px;border-radius:50%;background:#9e9e9e;animation:td 1.2s infinite;}
+.td:nth-child(2){animation-delay:.2s;}.td:nth-child(3){animation-delay:.4s;}
+@keyframes td{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* reservation chat cards */
+.res-card{background:#fff;border-radius:10px;max-width:225px;margin-top:4px;border:.5px solid #ddd;padding:9px;}
+.res-card-ig{background:#f0f0f0;border-radius:14px;max-width:225px;margin-top:4px;padding:9px;}
+.res-card-title{font-size:10px;font-weight:700;color:#d62828;margin-bottom:6px;}
+.res-row{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#555;padding:3px 0;border-bottom:.5px solid #f5f5f5;}
+.res-row:last-of-type{border-bottom:none;}
+.res-row b{color:#111;font-size:9.5px;}
+.res-confirm-btn{background:#d62828;color:#fff;border:none;border-radius:7px;padding:6px;font-size:10px;cursor:pointer;width:100%;margin-top:7px;font-family:inherit;font-weight:600;}
+.slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:225px;margin-top:4px;}
+.slot{font-size:10px;padding:5px 4px;border-radius:8px;border:1px solid #25d366;color:#075e54;background:#fff;cursor:pointer;font-family:inherit;text-align:center;}
+.slot:hover{background:#25d366;color:#fff;}
+.slot-ig{font-size:10px;padding:5px 4px;border-radius:8px;border:1px solid #3797f0;color:#3797f0;background:#fff;cursor:pointer;font-family:inherit;text-align:center;}
+.slot-ig:hover{background:#3797f0;color:#fff;}
+.guest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:225px;margin-top:4px;}
+.guest-btn{font-size:10px;padding:5px 4px;border-radius:8px;border:1px solid #25d366;color:#075e54;background:#fff;cursor:pointer;font-family:inherit;text-align:center;}
+.guest-btn:hover{background:#25d366;color:#fff;}
+.guest-btn-ig{font-size:10px;padding:5px 4px;border-radius:8px;border:1px solid #3797f0;color:#3797f0;background:#fff;cursor:pointer;font-family:inherit;text-align:center;}
+.guest-btn-ig:hover{background:#3797f0;color:#fff;}
+
+/* admin */
+.admin-view{flex-direction:column;background:#f5f5f5;}
+.adm-top{display:flex;gap:10px;padding:14px;flex-wrap:wrap;background:#fff;border-bottom:.5px solid #e5e5e5;}
+.stat{flex:1;min-width:90px;background:#f8f8f8;border-radius:10px;padding:12px 10px;text-align:center;border:.5px solid #eee;}
+.stat-n{font-size:22px;font-weight:700;}.stat-l{font-size:10px;color:#888;margin-top:2px;}
+.adm-body{display:flex;flex:1;overflow:hidden;min-height:560px;}
+.orders-col{width:250px;min-width:250px;overflow-y:auto;background:#fff;border-right:.5px solid #e5e5e5;}
+.orders-col::-webkit-scrollbar{width:3px;}
+.res-col{width:280px;min-width:280px;overflow-y:auto;background:#fff;border-right:.5px solid #e5e5e5;}
+.res-col::-webkit-scrollbar{width:3px;}
+.col-hd{font-size:12px;font-weight:700;color:#111;padding:12px 14px 8px;border-bottom:.5px solid #eee;background:#fff;position:sticky;top:0;z-index:2;}
+.ocard{background:#fff;border-bottom:.5px solid #f0f0f0;padding:10px 14px;}
+.ocard:hover{background:#fafafa;}
+.ometa{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.oid{font-size:12px;font-weight:700;color:#111;}
+.obadge{font-size:10px;padding:2px 8px;border-radius:12px;font-weight:600;}
+.b-new{background:#fee2e2;color:#991b1b;}.b-prep{background:#fef3c7;color:#92400e;}
+.b-ready{background:#d1fae5;color:#065f46;}.b-done{background:#f0f0f0;color:#888;}
+.oitems{font-size:10px;color:#555;margin-bottom:2px;line-height:1.4;}
+.ochan{font-size:10px;font-weight:600;}.ochan-wa{color:#25d366;}.ochan-ig{color:#e1306c;}
+.otime{font-size:9px;color:#aaa;margin-bottom:6px;}
+.ototal{font-size:11px;font-weight:700;color:#d62828;}
+.oacts{display:flex;gap:5px;margin-top:6px;}
+.oact{flex:1;padding:5px 4px;border-radius:6px;font-size:10px;cursor:pointer;border:.5px solid #ddd;background:#fff;color:#111;font-family:inherit;font-weight:500;}
+.oact:hover{background:#f5f5f5;}
+.oact.p{background:#fef3c7;color:#92400e;border-color:#fde68a;}
+.oact.g{background:#d1fae5;color:#065f46;border-color:#a7f3d0;}
+.oact.d{background:#f0f0f0;color:#888;border-color:#ddd;}
+/* reservation admin cards */
+.res-adm-card{border-bottom:.5px solid #f0f0f0;padding:10px 14px;}
+.res-adm-card:hover{background:#fafafa;}
+.res-adm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.res-adm-id{font-size:12px;font-weight:700;color:#111;}
+.res-badge{font-size:10px;padding:2px 8px;border-radius:12px;font-weight:600;}
+.rb-pending{background:#fee2e2;color:#991b1b;}
+.rb-confirmed{background:#d1fae5;color:#065f46;}
+.rb-seated{background:#dbeafe;color:#1e40af;}
+.rb-done{background:#f0f0f0;color:#888;}
+.rb-noshow{background:#fef3c7;color:#92400e;}
+.res-adm-info{font-size:10px;color:#555;line-height:1.6;margin-bottom:5px;}
+.res-adm-acts{display:flex;gap:4px;flex-wrap:wrap;}
+.res-act{flex:1;min-width:52px;padding:4px 3px;border-radius:6px;font-size:9.5px;cursor:pointer;border:.5px solid #ddd;background:#fff;color:#111;font-family:inherit;font-weight:500;text-align:center;}
+.res-act:hover{background:#f5f5f5;}
+.res-act.c{background:#d1fae5;color:#065f46;border-color:#a7f3d0;}
+.res-act.s{background:#dbeafe;color:#1e40af;border-color:#bfdbfe;}
+.res-act.n{background:#fef3c7;color:#92400e;border-color:#fde68a;}
+.res-act.d{background:#f0f0f0;color:#888;border-color:#ddd;}
+.res-empty{padding:20px;text-align:center;color:#aaa;font-size:11px;}
+/* menu & analytics */
+.menu-col{width:220px;min-width:220px;overflow-y:auto;background:#fff;border-right:.5px solid #e5e5e5;}
+.menu-col::-webkit-scrollbar{width:3px;}
+.adm-mcat{font-size:10px;font-weight:700;color:#888;padding:8px 12px 4px;text-transform:uppercase;letter-spacing:.06em;background:#f8f8f8;border-bottom:.5px solid #eee;border-top:.5px solid #eee;}
+.adm-mrow{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:.5px solid #f5f5f5;gap:8px;}
+.adm-mi-info{flex:1;min-width:0;}
+.adm-mi-name{font-size:11px;font-weight:500;color:#111;}
+.adm-mi-price{font-size:10px;color:#d62828;margin-top:1px;}
+.tog{width:36px;height:20px;border-radius:10px;background:#25d366;border:none;cursor:pointer;position:relative;flex-shrink:0;transition:background .2s;}
+.tog.off{background:#ccc;}
+.tog-k{width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;top:2px;left:18px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.tog.off .tog-k{left:2px;}
+.analytics-col{flex:1;overflow-y:auto;padding:14px;}
+.analytics-col::-webkit-scrollbar{width:3px;}
+.ac-section{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;border:.5px solid #eee;}
+.ac-hd{font-size:11px;font-weight:700;color:#111;margin-bottom:10px;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.bar-lbl{font-size:10px;color:#666;width:80px;text-align:right;flex-shrink:0;}
+.bar-bg{flex:1;height:13px;background:#f0f0f0;border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:6px;transition:width .8s;}
+.bar-val{font-size:10px;color:#888;width:36px;flex-shrink:0;font-weight:600;}
+.notif-feed{max-height:200px;overflow-y:auto;}
+.notif-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:.5px solid #f0f0f0;}
+.notif-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.notif-text{font-size:11px;color:#111;line-height:1.4;flex:1;}
+.notif-time{font-size:9px;color:#aaa;white-space:nowrap;}
+.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.rev-card{background:#f8f8f8;border-radius:8px;padding:10px;text-align:center;}
+.rev-n{font-size:16px;font-weight:700;}
+.rev-l{font-size:9px;color:#888;margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="root">
+<div class="tab-bar">
+  <button class="tab on" onclick="showTab('phones',this)">📱 WhatsApp + Instagram</button>
+  <button class="tab" onclick="showTab('admin',this)">⚙️ Admin Dashboard</button>
+</div>
+
+<!-- PHONES -->
+<div class="view phones-view on" id="v-phones">
+  <div class="phone-wrap">
+    <div class="plabel">WHATSAPP</div>
+    <div class="phone">
+      <div class="notch"><div class="nb"></div></div>
+      <div class="screen wa-bg">
+        <div class="wa-hd">
+          <span style="color:#fff;font-size:15px;">&#8592;</span>
+          <div class="wa-av">JR</div>
+          <div style="flex:1;"><div class="wa-nm">Junior's Qatar</div><div class="wa-st">● online</div></div>
+          <div class="wa-ic"><span>🔍</span><span>⋮</span></div>
+        </div>
+        <div class="cs wa-bg" id="wc"></div>
+        <div class="wa-in-bar">
+          <span style="color:#9e9e9e;font-size:15px;">😊</span>
+          <input class="wa-in" id="wi" placeholder="Message" onkeydown="if(event.key==='Enter')wSend()">
+          <button class="wa-sb" onclick="wSend()">&#10148;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone-wrap">
+    <div class="plabel">INSTAGRAM DM</div>
+    <div class="phone">
+      <div class="notch"><div class="nb"></div></div>
+      <div class="screen ig-bg">
+        <div class="ig-hd">
+          <span style="color:#000;font-size:15px;">&#8592;</span>
+          <div class="ig-av-ring"><div class="ig-av-in">JR</div></div>
+          <div style="flex:1;"><div class="ig-nm">juniors.qa</div><div class="ig-st">Active now</div></div>
+          <div class="ig-ic"><span>📞</span><span>ℹ</span></div>
+        </div>
+        <div class="cs ig-bg" id="ic"></div>
+        <div class="ig-in-bar">
+          <input class="ig-in" id="ii" placeholder="Message..." onkeydown="if(event.key==='Enter')iSend()">
+          <button class="ig-sb" onclick="iSend()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="view admin-view" id="v-admin">
+  <div class="adm-top">
+    <div class="stat"><div class="stat-n" style="color:#d62828;" id="s-active">0</div><div class="stat-l">Active Orders</div></div>
+    <div class="stat"><div class="stat-n" style="color:#22c55e;" id="s-ready">0</div><div class="stat-l">Ready</div></div>
+    <div class="stat"><div class="stat-n" style="color:#7c3aed;" id="s-res">0</div><div class="stat-l">Reservations</div></div>
+    <div class="stat"><div class="stat-n" style="color:#25d366;" id="s-wa">0</div><div class="stat-l">WhatsApp</div></div>
+    <div class="stat"><div class="stat-n" style="color:#e1306c;" id="s-ig">0</div><div class="stat-l">Instagram</div></div>
+    <div class="stat"><div class="stat-n" style="color:#d62828;" id="s-rev">QR 0</div><div class="stat-l">Revenue</div></div>
+  </div>
+  <div class="adm-body">
+    <div class="orders-col">
+      <div class="col-hd">🔴 Live Orders <span id="order-count" style="font-size:10px;color:#888;font-weight:400;"></span></div>
+      <div id="orders-list"></div>
+    </div>
+    <div class="res-col">
+      <div class="col-hd">🪑 Reservations <span id="res-count" style="font-size:10px;color:#888;font-weight:400;"></span></div>
+      <div id="res-list"></div>
+    </div>
+    <div class="menu-col">
+      <div class="col-hd" style="padding:12px;border-bottom:.5px solid #eee;">🍔 Menu</div>
+      <div id="menu-mgmt"></div>
+    </div>
+    <div class="analytics-col">
+      <div class="ac-section">
+        <div class="ac-hd">💰 Revenue Overview</div>
+        <div class="rev-grid">
+          <div class="rev-card"><div class="rev-n" style="color:#d62828;" id="rev-today">QR 0</div><div class="rev-l">Today</div></div>
+          <div class="rev-card"><div class="rev-n" style="color:#3797f0;" id="rev-orders">0</div><div class="rev-l">Orders</div></div>
+          <div class="rev-card"><div class="rev-n" style="color:#22c55e;" id="rev-avg">QR 0</div><div class="rev-l">Avg Order</div></div>
+          <div class="rev-card"><div class="rev-n" style="color:#7c3aed;" id="rev-res-today">0</div><div class="rev-l">Reservations</div></div>
+        </div>
+      </div>
+      <div class="ac-section">
+        <div class="ac-hd">🪑 Reservations by Branch</div>
+        <div id="res-branch-chart"><div style="font-size:10px;color:#aaa;padding:4px">No reservations yet</div></div>
+      </div>
+      <div class="ac-section">
+        <div class="ac-hd">📱 Orders by Platform</div>
+        <div class="bar-row"><span class="bar-lbl">WhatsApp</span><div class="bar-bg"><div class="bar-fill" id="wa-bar" style="background:#25d366;width:0%"></div></div><span class="bar-val" id="wa-pct">0%</span></div>
+        <div class="bar-row"><span class="bar-lbl">Instagram</span><div class="bar-bg"><div class="bar-fill" id="ig-bar" style="background:#e1306c;width:0%"></div></div><span class="bar-val" id="ig-pct">0%</span></div>
+      </div>
+      <div class="ac-section">
+        <div class="ac-hd">🔔 Live Notifications</div>
+        <div class="notif-feed" id="notif-feed"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const BRANCHES=[
+  {name:"Al Wakrah",    addr:"Zone 90, Street 720, Al Wakrah",    phone:"+974 3334 3379", hours:"Open 24 hours"},
+  {name:"Al Sadd",      addr:"C Ring Road, Doha",                 phone:"+974 3329 9444", hours:"24hrs (Sun till 4AM)"},
+  {name:"Izghawa",      addr:"Umm Al Zubar St, Ar-Rayyan",        phone:"+974 3374 5522", hours:"Open 24 hours"},
+  {name:"Lusail Marina",addr:"Lusail Marina",                     phone:"+974 3150 3355", hours:"10:30AM – 4:00AM"},
+  {name:"Leabaib",      addr:"Wadi Al Hashimiya Street, Doha",    phone:"+974 3051 3344", hours:"10:30AM – 4:00AM"},
+  {name:"Ain Khaled",   addr:"Zone 56, Street 849",               phone:"+974 3339 7335", hours:"Open 24 hours"},
+];
+
+const TIME_SLOTS=["10:30 AM","11:00 AM","12:00 PM","1:00 PM","2:00 PM","3:00 PM","5:00 PM","6:00 PM","7:00 PM","8:00 PM","9:00 PM","10:00 PM","11:00 PM"];
+const GUEST_OPTIONS=["1","2","3","4","5","6","7","8","10+"];
+
+const MENU={
+  "🥩 Beef":[
+    {n:"JR's Big Beef",hasMeal:true,sandwich:16,meal:24},
+    {n:"JR's Royal",hasMeal:true,sandwich:16,meal:24},
+    {n:"JR's Chips Oman Beef 🆕",hasMeal:true,sandwich:17,meal:25},
+    {n:"JR's Tasty",hasMeal:true,sandwich:19,meal:26},
+    {n:"JR's Pounder",hasMeal:true,sandwich:16,meal:24},
+    {n:"JR's Double Cheeseburger",hasMeal:true,sandwich:10,meal:19},
+    {n:"JR's Beef Burger",hasMeal:false,sandwich:8},
+    {n:"JR's Cheeseburger",hasMeal:false,sandwich:9},
+  ],
+  "🍗 Chicken":[
+    {n:"JR's Chicken Fillet (Regular)",hasMeal:true,sandwich:18,meal:26},
+    {n:"JR's Chicken Fillet (Spicy)",hasMeal:true,sandwich:18,meal:26},
+    {n:"JR's Mexi Crunch 🆕",hasMeal:true,sandwich:17,meal:25},
+    {n:"JR's Chips Oman Chicken 🆕",hasMeal:true,sandwich:17,meal:25},
+    {n:"JR's Big Chicken",hasMeal:true,sandwich:16,meal:24},
+    {n:"JR's Grand Chicken",hasMeal:true,sandwich:19,meal:28},
+    {n:"JR's Grand Chicken Special",hasMeal:true,sandwich:19,meal:28},
+    {n:"JR's Chicken Sandwich (Regular)",hasMeal:true,sandwich:16,meal:24},
+    {n:"JR's Chicken Sandwich (Spicy)",hasMeal:true,sandwich:16,meal:24},
+    {n:"JR's Chicken Burger",hasMeal:false,sandwich:8},
+    {n:"JR's Chicken Strips Wrap",hasMeal:true,sandwich:10,meal:17},
+  ],
+  "🍟 Appetizers":[
+    {n:"Chicken Nuggets 6pcs",p:13},{n:"Chicken Nuggets 12pcs",p:23},
+    {n:"Mozzarella Sticks 4pcs",p:12},{n:"Jalapeño Cheese Bites 4pcs",p:12},{n:"Chicken Strips 2pcs",p:7},
+  ],
+  "🥗 Salads":[{n:"Buffalo Chicken Salad",p:20},{n:"Chicken Caesar Salad",p:17}],
+  "☕ Hot Drinks":[
+    {n:"Green Tea",p:8},{n:"Black Tea",p:8},{n:"Americano",p:8},{n:"Karak",p:4},
+    {n:"Flat White",p:14},{n:"White Mocha",p:16},{n:"Cappuccino",p:14},
+    {n:"Café Mocha",p:16},{n:"Hot Spanish Latte",p:16},{n:"Hot Chocolate",p:16},
+    {n:"Latte",p:14},{n:"Espresso Macchiato",p:10},{n:"Espresso",p:8},
+  ],
+  "🧊 Cold Drinks":[
+    {n:"Peach Iced Tea",hasSizes:true,reg:14,large:16},
+    {n:"Blue Ocean Mojito",hasSizes:true,reg:14,large:16},
+    {n:"Raspberry Iced Tea",hasSizes:true,reg:14,large:16},
+    {n:"Peach Mojito",hasSizes:true,reg:14,large:16},
+    {n:"Iced Americano",hasSizes:true,reg:8,large:10},
+    {n:"Iced Karak",hasSizes:true,reg:12,large:14},
+    {n:"Iced Latte",hasSizes:true,reg:12,large:14},
+    {n:"Iced White Mocha",hasSizes:true,reg:14,large:16},
+    {n:"Vanilla Treat Frappe",hasSizes:true,reg:16,large:18},
+    {n:"White Mocha Frappe",hasSizes:true,reg:16,large:18},
+    {n:"Mocha Frappe",hasSizes:true,reg:16,large:18},
+    {n:"Chocolate Frappe",hasSizes:true,reg:16,large:18},
+    {n:"Caramel Frappe",hasSizes:true,reg:16,large:18},
+    {n:"Mango Milkshake",hasSizes:true,reg:16,large:18},
+    {n:"Pistachio Milkshake",hasSizes:true,reg:16,large:18},
+  ],
+  "🍦 Ice Cream":[
+    {n:"Vanilla Rush Choco",p:9},{n:"Vanilla Rush Caramel",p:9},{n:"Choco Rush",p:9},{n:"Mixed Rush",p:9},
+  ],
+};
+
+const UPSELL={
+  "🥩 Beef":{n:"Peach Mojito",p:14,emoji:"🧊",note:"Regular"},
+  "🍗 Chicken":{n:"Blue Ocean Mojito",p:14,emoji:"🧊",note:"Regular"},
+  "🍟 Appetizers":{n:"Jalapeño Cheese Bites 4pcs",p:12,emoji:"🌶️"},
+  "🥗 Salads":{n:"Iced Latte",p:12,emoji:"☕",note:"Regular"},
+  "☕ Hot Drinks":{n:"Vanilla Rush Choco",p:9,emoji:"🍦"},
+  "🧊 Cold Drinks":{n:"Mixed Rush",p:9,emoji:"🍦"},
+  "🍦 Ice Cream":{n:"Iced Karak",p:12,emoji:"🧊",note:"Regular"},
+};
+
+const disabledItems=new Set();
+
+// ── KEYWORD ENGINE ──
+function getKeywordResponse(t){
+  if(/^(hi|hello|hey|heyy|hii|hola|howdy|good morning|good evening|good afternoon|مرحبا|اهلا|هلا|السلام عليكم|start|begin|هاي|سلام)/.test(t))return{type:'greet'};
+  if(/(menu|show menu|full menu|all items|what do you have|القائمة|المنيو|اكل|طعام|وجبات|your menu|view menu)/.test(t))return{type:'menu'};
+  if(/(beef|burger|big beef|royal|tasty|pounder|cheeseburger|double cheese|بيف|برغر|لحم)/.test(t))return{type:'cat',cat:'🥩 Beef'};
+  if(/(chicken|fillet|spicy|mexi|chips oman chicken|big chicken|grand chicken|chicken sandwich|chicken burger|strips wrap|دجاج|تشيكن|فيليه)/.test(t))return{type:'cat',cat:'🍗 Chicken'};
+  if(/(nuggets|mozzarella|jalapen|cheese bites|appetizer|starter|snack|نجتس|موزاريلا|مقبلات)/.test(t))return{type:'cat',cat:'🍟 Appetizers'};
+  if(/(salad|caesar|buffalo|سلطة|صحي|healthy)/.test(t))return{type:'cat',cat:'🥗 Salads'};
+  if(/(hot drink|cappuccino|flat white|mocha|americano|espresso|karak|hot chocolate|green tea|black tea|قهوة|كراك|كابتشينو|شاي|coffee)/.test(t))return{type:'cat',cat:'☕ Hot Drinks'};
+  if(/(cold drink|iced|frappe|mojito|milkshake|shake|raspberry|peach|mango|cold coffee|فرابي|موهيتو|ميلك شيك)/.test(t))return{type:'cat',cat:'🧊 Cold Drinks'};
+  if(/(ice cream|icecream|vanilla rush|choco rush|mixed rush|dessert|sweet|ايس كريم|مثلجات|حلو)/.test(t))return{type:'cat',cat:'🍦 Ice Cream'};
+  // reservation — must come before generic 'book'
+  if(/(reserv|book.*table|table.*book|book.*seat|reserve.*table|book a table|i want to book|حجز|احجز|حجز طاولة|مكان|حجز مكان)/.test(t))return{type:'reservation'};
+  if(/(address|location|where are you|where is|branch|branches|nearest|near me|العنوان|الموقع|فين|وين|فروع|الفرع)/.test(t))return{type:'address'};
+  if(/(phone|call|number|contact|telephone|رقم|اتصال|تواصل|هاتف)/.test(t))return{type:'contact'};
+  if(/(hour|open|close|timing|schedule|what time|opening time|ساعات|الدوام|متى تفتح|مواعيد)/.test(t))return{type:'hours'};
+  if(/(deliver|delivery|home delivery|توصيل|هل توصلون)/.test(t))return{type:'delivery'};
+  if(/(delivery fee|delivery charge|delivery cost|free delivery|رسوم التوصيل)/.test(t))return{type:'delivery_fee'};
+  if(/(how long|delivery time|eta|when will|how fast|كم تاخذ|متى يوصل)/.test(t))return{type:'delivery_time'};
+  if(/(minimum order|min order|أقل طلب|الحد الأدنى)/.test(t))return{type:'minimum'};
+  if(/(halal|hala|حلال)/.test(t))return{type:'halal'};
+  if(/(allerg|gluten|nut|dairy|peanut|allergy|ingredient|حساسية|جلوتين)/.test(t))return{type:'allergen'};
+  if(/(catering|event|party|birthday|celebration|group order|مناسبة|حفلة|عيد ميلاد|كيترينج)/.test(t))return{type:'catering'};
+  if(/(complaint|complain|feedback|problem|issue|bad|شكوى|ملاحظة|مشكلة)/.test(t))return{type:'complaint'};
+  if(/(track|tracking|order status|where is my order|تتبع|وين طلبي)/.test(t))return{type:'track'};
+  if(/(cart|my cart|basket|عربة|سلتي|طلباتي)/.test(t))return{type:'cart'};
+  if(/(checkout|place order|order now|confirm order|i want to order|اطلب|أريد طلب|تأكيد الطلب)/.test(t))return{type:'checkout'};
+  if(/(payment|pay|cash|card|visa|mastercard|دفع|كاش|كرت|فيزا)/.test(t))return{type:'payment'};
+  if(/(instagram|tiktok|snapchat|facebook|social|follow|انستغرام|تيك توك|سناب)/.test(t))return{type:'social'};
+  if(/(offer|discount|deal|promo|coupon|عرض|خصم|تخفيض|أوفر)/.test(t))return{type:'offers'};
+  if(/(thank|thanks|shukran|شكرا|شكراً|تسلم|مشكور)/.test(t))return{type:'thanks'};
+  if(/(bye|goodbye|see you|مع السلامة|باي|وداعا)/.test(t))return{type:'bye'};
+  return null;
+}
+
+// ── STATE ──
+let wCart=[],iCart=[],orderIdCounter=1000,resIdCounter=2000;
+let wCO={step:null,name:'',phone:'',type:'',branch:'',address:'',table:'',payment:'',_upsell:null};
+let iCO={step:null,name:'',phone:'',type:'',branch:'',address:'',table:'',payment:'',_upsell:null};
+let wRES={step:null,branch:'',date:'',time:'',guests:'',name:'',phone:'',notes:''};
+let iRES={step:null,branch:'',date:'',time:'',guests:'',name:'',phone:'',notes:''};
+let wPending=null,iPending=null;
+const wQ={},iQ={};
+const ORDERS=[],RESERVATIONS=[];
+
+// ── HELPERS ──
+function now(){const d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');}
+function todayStr(){return new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+function showTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  btn.classList.add('on');document.getElementById('v-'+id).classList.add('on');
+}
+function priceLabel(i){
+  if(i.hasMeal!==undefined)return'Sandwich QR '+i.sandwich+(i.meal?' · Meal QR '+i.meal:'');
+  if(i.hasSizes)return'Reg QR '+i.reg+' · Lg QR '+i.large;
+  return'QR '+i.p;
+}
+function findItem(n){return Object.values(MENU).flat().find(i=>i.n===n);}
+function sc(s){return s.replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+
+// ── CHAT RENDER ──
+function wBot(txt,ex){
+  const c=document.getElementById('wc'),r=document.createElement('div');r.className='br bot';
+  r.innerHTML=`<div class="wb">${txt.replace(/\n/g,'<br>').replace(/\*(.*?)\*/g,'<b>$1</b>')}<div class="wt">${now()}</div></div>`;
+  c.appendChild(r);if(ex){const e=document.createElement('div');e.innerHTML=ex;c.appendChild(e);}c.scrollTop=99999;
+}
+function wUsr(t){
+  const c=document.getElementById('wc'),r=document.createElement('div');r.className='br usr';
+  r.innerHTML=`<div class="wu">${t}<div class="wt">${now()} <span class="wtk">✓✓</span></div></div>`;
+  c.appendChild(r);c.scrollTop=99999;
+}
+function wTyp(){
+  const c=document.getElementById('wc'),r=document.createElement('div');r.className='br bot';r.id='wtyp';
+  r.innerHTML=`<div class="wb" style="padding:8px 11px"><div style="display:flex;gap:3px"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>`;
+  c.appendChild(r);c.scrollTop=99999;
+}
+function wRmTyp(){const t=document.getElementById('wtyp');if(t)t.remove();}
+function wQR(items){return`<div class="wqw">${items.map(i=>`<button class="wq" onclick="wRespond('${sc(i)}')">${i}</button>`).join('')}</div>`;}
+
+function iBot(txt,ex){
+  const c=document.getElementById('ic'),r=document.createElement('div');r.className='br bot';
+  r.innerHTML=`<div class="ib">${txt.replace(/\n/g,'<br>')}</div>`;
+  c.appendChild(r);if(ex){const e=document.createElement('div');e.innerHTML=ex;c.appendChild(e);}c.scrollTop=99999;
+}
+function iUsr(t){
+  const c=document.getElementById('ic'),r=document.createElement('div');r.className='br usr';
+  r.innerHTML=`<div class="iu">${t}</div>`;
+  c.appendChild(r);c.scrollTop=99999;
+}
+function iTyp(){
+  const c=document.getElementById('ic'),r=document.createElement('div');r.className='br bot';r.id='ityp';
+  r.innerHTML=`<div class="ib" style="padding:8px 11px"><div style="display:flex;gap:3px"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>`;
+  c.appendChild(r);c.scrollTop=99999;
+}
+function iRmTyp(){const t=document.getElementById('ityp');if(t)t.remove();}
+function iQR(items){return`<div class="iqw">${items.map(i=>`<button class="iq" onclick="iRespond('${sc(i)}')">${i}</button>`).join('')}</div>`;}
+
+// ── RESERVATION FLOW ──
+function wStartReservation(){
+  wRES={step:'branch',branch:'',date:'',time:'',guests:'',name:'',phone:'',notes:''};
+  wBot('🪑 *Table Reservation*\n\nSelect a branch:');
+  const c=document.getElementById('wc'),w=document.createElement('div');
+  const rows=BRANCHES.map(b=>`<div class="brr"><div><div class="br-n">🏬 ${b.name}</div><div class="br-s">${b.addr}<br>${b.hours}</div></div><button class="br-pk" onclick="wRespond('RESBRANCH:${b.name}')">Select</button></div>`).join('');
+  w.innerHTML=`<div class="br bot"><div class="brc"><div style="font-size:10px;font-weight:700;padding:7px 10px 4px;background:#f8f8f8;color:#555;border-bottom:.5px solid #eee;">📍 Choose Branch</div>${rows}</div></div>${wQR(['⬅️ Back'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+function iStartReservation(){
+  iRES={step:'branch',branch:'',date:'',time:'',guests:'',name:'',phone:'',notes:''};
+  iBot('🪑 Table Reservation\n\nSelect a branch:');
+  const c=document.getElementById('ic'),w=document.createElement('div');
+  const rows=BRANCHES.map(b=>`<div class="brr-ig"><div><div class="br-n">🏬 ${b.name}</div><div class="br-s">${b.addr}<br>${b.hours}</div></div><button class="br-pk-ig" onclick="iRespond('RESBRANCH:${b.name}')">Select</button></div>`).join('');
+  w.innerHTML=`<div class="br bot"><div class="brc-ig"><div style="font-size:10px;font-weight:700;padding:7px 10px 4px;color:#555;">📍 Choose Branch</div>${rows}</div></div>${iQR(['⬅️ Back'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+
+function wShowTimeSlots(){
+  wBot(`⏰ *Choose a time for ${wRES.date}:*`);
+  const c=document.getElementById('wc'),w=document.createElement('div');
+  w.innerHTML=`<div class="slot-grid">${TIME_SLOTS.map(s=>`<button class="slot" onclick="wRespond('RESTIME:${s}')">${s}</button>`).join('')}</div>${wQR(['⬅️ Back'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+function iShowTimeSlots(){
+  iBot(`⏰ Pick a time for ${iRES.date}:`);
+  const c=document.getElementById('ic'),w=document.createElement('div');
+  w.innerHTML=`<div class="slot-grid">${TIME_SLOTS.map(s=>`<button class="slot-ig" onclick="iRespond('RESTIME:${s}')">${s}</button>`).join('')}</div>${iQR(['⬅️ Back'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+
+function wShowGuestOptions(){
+  wBot('👥 *How many guests?*');
+  const c=document.getElementById('wc'),w=document.createElement('div');
+  w.innerHTML=`<div class="guest-grid">${GUEST_OPTIONS.map(g=>`<button class="guest-btn" onclick="wRespond('RESGUESTS:${g}')">${g}</button>`).join('')}</div>${wQR(['⬅️ Back'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+function iShowGuestOptions(){
+  iBot('👥 How many guests?');
+  const c=document.getElementById('ic'),w=document.createElement('div');
+  w.innerHTML=`<div class="guest-grid">${GUEST_OPTIONS.map(g=>`<button class="guest-btn-ig" onclick="iRespond('RESGUESTS:${g}')">${g}</button>`).join('')}</div>${iQR(['⬅️ Back'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+
+function wShowResSummary(){
+  const r=wRES;
+  const c=document.getElementById('wc'),w=document.createElement('div');
+  w.innerHTML=`<div class="br bot"><div class="res-card">
+    <div class="res-card-title">🪑 Reservation Summary</div>
+    <div class="res-row"><span>Branch</span><b>🏬 ${r.branch}</b></div>
+    <div class="res-row"><span>Date</span><b>📅 ${r.date}</b></div>
+    <div class="res-row"><span>Time</span><b>⏰ ${r.time}</b></div>
+    <div class="res-row"><span>Guests</span><b>👥 ${r.guests}</b></div>
+    <div class="res-row"><span>Name</span><b>${r.name}</b></div>
+    <div class="res-row"><span>Phone</span><b>${r.phone}</b></div>
+    ${r.notes?`<div class="res-row"><span>Notes</span><b>${r.notes}</b></div>`:''}
+    <button class="res-confirm-btn" onclick="wRespond('RESCONFIRM')">✅ Confirm Reservation</button>
+  </div></div>${wQR(['❌ Cancel'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+function iShowResSummary(){
+  const r=iRES;
+  const c=document.getElementById('ic'),w=document.createElement('div');
+  w.innerHTML=`<div class="br bot"><div class="res-card-ig">
+    <div class="res-card-title">🪑 Reservation Summary</div>
+    <div class="res-row"><span>Branch</span><b>🏬 ${r.branch}</b></div>
+    <div class="res-row"><span>Date</span><b>📅 ${r.date}</b></div>
+    <div class="res-row"><span>Time</span><b>⏰ ${r.time}</b></div>
+    <div class="res-row"><span>Guests</span><b>👥 ${r.guests}</b></div>
+    <div class="res-row"><span>Name</span><b>${r.name}</b></div>
+    <div class="res-row"><span>Phone</span><b>${r.phone}</b></div>
+    ${r.notes?`<div class="res-row"><span>Notes</span><b>${r.notes}</b></div>`:''}
+    <button class="res-confirm-btn" onclick="iRespond('RESCONFIRM')">✅ Confirm Reservation</button>
+  </div></div>${iQR(['❌ Cancel'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+
+function wDoReservation(t,msg){
+  const r=wRES;
+  if(t==='❌ cancel'||t==='cancel'){
+    Object.assign(wRES,{step:null});
+    wBot('Reservation cancelled.',wQR(['📋 Full Menu','🪑 Book a Table']));return;
+  }
+  if(t==='⬅️ back'||t==='back'){
+    Object.assign(wRES,{step:null});
+    wBot('No problem! What would you like?',wQR(['📋 Full Menu','🪑 Book a Table','📍 Branches','🚗 Delivery']));return;
+  }
+  if(msg.startsWith('RESBRANCH:')){
+    r.branch=msg.replace('RESBRANCH:','').trim();r.step='date';
+    wBot(`✅ *${r.branch}* selected!\n\nWhat date? (e.g. *Today*, *Tomorrow*, or type like *15 May*)`,wQR(['Today','Tomorrow','⬅️ Back']));return;
+  }
+  if(msg.startsWith('RESTIME:')){r.time=msg.replace('RESTIME:','').trim();r.step='guests';wShowGuestOptions();return;}
+  if(msg.startsWith('RESGUESTS:')){r.guests=msg.replace('RESGUESTS:','').trim();r.step='name';wBot('Your *full name* for the reservation?',wQR(['⬅️ Back']));return;}
+  if(r.step==='date'){
+    r.date=msg==='Today'?todayStr():msg==='Tomorrow'?'Tomorrow':msg;
+    r.step='time';wShowTimeSlots();return;
+  }
+  if(r.step==='name'){r.name=msg;r.step='phone';wBot('Your *phone number?*',wQR(['⬅️ Back']));return;}
+  if(r.step==='phone'){r.phone=msg;r.step='notes';wBot('Any special requests or notes?\n(Type them, or tap *Skip*)',wQR(['Skip','⬅️ Back']));return;}
+  if(r.step==='notes'){
+    r.notes=t==='skip'?'':msg;r.step='confirm';wShowResSummary();return;
+  }
+  if(r.step==='confirm'||t.includes('resconfirm')){
+    resIdCounter++;const id='RES-'+resIdCounter;
+    const rd={id,branch:r.branch,date:r.date,time:r.time,guests:r.guests,name:r.name,phone:r.phone,notes:r.notes,ch:'wa',status:'pending',createdAt:now()};
+    placeReservation(rd);
+    Object.assign(wRES,{step:null,branch:'',date:'',time:'',guests:'',name:'',phone:'',notes:''});
+    wBot(`🎉 *Reservation Confirmed!*\n\nBooking ID: *${id}*\n🏬 ${rd.branch}\n📅 ${rd.date} at ${rd.time}\n👥 ${rd.guests} guests\n\nWe'll see you there! 🙌`,wQR(['📋 Menu','🚗 Order Food','📍 Branches']));
+  }
+}
+
+function iDoReservation(t,msg){
+  const r=iRES;
+  if(t==='❌ cancel'||t==='cancel'){Object.assign(iRES,{step:null});iBot('Reservation cancelled.',iQR(['Full Menu','Book a Table']));return;}
+  if(t==='⬅️ back'||t==='back'){Object.assign(iRES,{step:null});iBot('No problem!',iQR(['Full Menu','Book a Table','Branches']));return;}
+  if(msg.startsWith('RESBRANCH:')){
+    r.branch=msg.replace('RESBRANCH:','').trim();r.step='date';
+    iBot(`✅ ${r.branch} selected!\n\nWhat date?`,iQR(['Today','Tomorrow','⬅️ Back']));return;
+  }
+  if(msg.startsWith('RESTIME:')){r.time=msg.replace('RESTIME:','').trim();r.step='guests';iShowGuestOptions();return;}
+  if(msg.startsWith('RESGUESTS:')){r.guests=msg.replace('RESGUESTS:','').trim();r.step='name';iBot('Your full name?',iQR(['⬅️ Back']));return;}
+  if(r.step==='date'){
+    r.date=msg==='Today'?todayStr():msg==='Tomorrow'?'Tomorrow':msg;
+    r.step='time';iShowTimeSlots();return;
+  }
+  if(r.step==='name'){r.name=msg;r.step='phone';iBot('Your phone number?',iQR(['⬅️ Back']));return;}
+  if(r.step==='phone'){r.phone=msg;r.step='notes';iBot('Any special requests? (or tap Skip)',iQR(['Skip','⬅️ Back']));return;}
+  if(r.step==='notes'){r.notes=t==='skip'?'':msg;r.step='confirm';iShowResSummary();return;}
+  if(r.step==='confirm'||t.includes('resconfirm')){
+    resIdCounter++;const id='RES-'+resIdCounter;
+    const rd={id,branch:r.branch,date:r.date,time:r.time,guests:r.guests,name:r.name,phone:r.phone,notes:r.notes,ch:'ig',status:'pending',createdAt:now()};
+    placeReservation(rd);
+    Object.assign(iRES,{step:null,branch:'',date:'',time:'',guests:'',name:'',phone:'',notes:''});
+    iBot(`🎉 Reservation Confirmed!\n\nBooking ID: ${id}\n🏬 ${rd.branch}\n📅 ${rd.date} at ${rd.time}\n👥 ${rd.guests} guests\n\nSee you there! 🙌`,iQR(['Menu','Order Food','Branches']));
+  }
+}
+
+// ── KEYWORD REPLIES ──
+function keywordReply(type,platform){
+  const isWa=platform==='wa';
+  const B=isWa?(t,e)=>wBot(t,e):(t,e)=>iBot(t,e);
+  const QR=isWa?wQR:iQR;
+  const MB=isWa?['📋 Full Menu','🛒 My Cart']:['Full Menu','Cart'];
+  const replies={
+    greet:()=>B(`👋 *Welcome to Junior's Qatar!* 🍔\nQatar's favourite family restaurant.\n\nHow can I help you?`,
+      QR(['📋 Full Menu','🪑 Book a Table','📍 Branches','🚗 Delivery','☎️ Contact Us'])),
+    menu:()=>{B("Here's our full menu 👇 Set qty then tap *Add*:");isWa?wMenuList(null):iMenuList(null);},
+    address:()=>B("📍 *Our 6 Branches:*\n\n🏬 Al Wakrah — Zone 90, St 720 | 24hrs\n🏬 Al Sadd — C Ring Rd | 24hrs\n🏬 Izghawa — Umm Al Zubar St | 24hrs\n🏬 Lusail Marina | 10:30AM–4AM\n🏬 Leabaib — Wadi Al Hashimiya | 10:30AM–4AM\n🏬 Ain Khaled — Zone 56, St 849 | 24hrs",QR([...MB,'🪑 Book a Table'])),
+    contact:()=>B("☎️ *Contacts:*\nAl Wakrah: +974 3334 3379\nAl Sadd: +974 3329 9444\nIzghawa: +974 3374 5522\nLusail Marina: +974 3150 3355\nLeabaib: +974 3051 3344\nAin Khaled: +974 3339 7335",QR(MB)),
+    hours:()=>B("⏰ *Opening Hours:*\nAl Wakrah — Open 24hrs 🌙\nAl Sadd — 24hrs (Sun till 4AM)\nIzghawa — Open 24hrs 🌙\nLusail Marina — 10:30AM–4AM\nLeabaib — 10:30AM–4AM\nAin Khaled — Open 24hrs 🌙",QR([...MB,'🪑 Book a Table'])),
+    delivery:()=>B("🚗 *Yes, we deliver!*\nFrom all 6 branches across Doha.\nPickup and dine-in also available.",QR(['✅ Start Order','📋 Full Menu'])),
+    delivery_fee:()=>B("💰 Delivery fees depend on your location and nearest branch. Confirmed at checkout.",QR(['📋 Full Menu'])),
+    delivery_time:()=>B("⏱️ Express: *20–30 min* | Standard: *30–45 min*\nMay vary based on traffic.",QR(MB)),
+    minimum:()=>B("🛒 *No minimum order!* Order as little or as much as you like 😊",QR(MB)),
+    halal:()=>B("✅ *100% Halal.* All our food is certified Halal. Enjoy with confidence! 🙏",QR(MB)),
+    allergen:()=>B("⚠️ *Allergens:* Menu contains gluten, dairy, eggs, nuts.\nFor specific queries call: Al Wakrah +974 3334 3379",QR(MB)),
+    catering:()=>B("🎉 *Catering & Events!*\nBirthday, corporate, family gatherings & school events.\nVisit: juniors.com.qa/catering",QR([...MB,'☎️ Contact Us'])),
+    complaint:()=>B("😟 *We're sorry!* Your feedback matters.\njuniors.com.qa/contact-us\nAl Wakrah: +974 3334 3379",QR(MB)),
+    track:()=>B("📦 Your order is being prepared! Call your branch for live updates. Thank you for your patience ⏱️",QR(MB)),
+    cart:isWa?wCartSummary:iCartSummary,
+    checkout:isWa
+      ?()=>{if(!wCart.length){wBot('🛒 Cart empty! Browse first 😊',wQR(['📋 Full Menu']));return;}wCO.step='type';wBot('Order type?',wQR(['🍽 Dine-in','🛍 Pickup','🚗 Delivery','⬅️ Back']));}
+      :()=>{if(!iCart.length){iBot('Cart empty! Browse first 😊',iQR(['Full Menu']));return;}iCO.step='type';iBot('Order type?',iQR(['🍽 Dine-in','🛍 Pickup','🚗 Delivery','⬅️ Back']));},
+    reservation:isWa?wStartReservation:iStartReservation,
+    payment:()=>B("💳 *Payment Methods:*\n✅ Cash\n✅ Debit & Credit Cards",QR(MB)),
+    social:()=>B("📱 *Follow Us:*\nInstagram/TikTok/Snapchat: @juniors.qa\nX: @Juniorsqatar\nYouTube: @juniors-qatar",QR(MB)),
+    offers:()=>B("🎁 Follow *@juniors.qa* for latest deals!\n🆕 Now featuring: JR's Mexi Crunch & Chips Oman!",QR(['📋 Full Menu','🍗 Chicken'])),
+    thanks:()=>B("😊 You're most welcome! Open 24hrs at most branches 🙌",QR(MB)),
+    bye:()=>B("👋 Goodbye! Thank you for choosing Junior's Qatar 🍔❤️",QR(MB)),
+  };
+  const fn=replies[type];if(fn)fn();
+}
+
+// ── MENU LISTS ──
+function wMenuList(cats){
+  const list=cats||Object.keys(MENU);let h=`<div class="menu-list">`;
+  list.forEach(cat=>{
+    const items=MENU[cat];if(!items)return;
+    h+=`<div class="mcat-hd">${cat}</div>`;
+    items.forEach(item=>{
+      const s=sc(item.n),qid='wq_'+item.n.replace(/\W/g,'_');
+      if(!wQ[item.n])wQ[item.n]=1;
+      const dis=disabledItems.has(item.n)?'disabled':'';
+      h+=`<div class="mrow ${dis}"><div class="mi-lbl"><div class="mi-n">${item.n}</div><div class="mi-p">${priceLabel(item)}</div></div>
+        <div class="qc"><button class="qb" onclick="wQC('${s}',-1,'${qid}')">−</button><span class="qn" id="${qid}">${wQ[item.n]}</span><button class="qb" onclick="wQC('${s}',1,'${qid}')">+</button></div>
+        <button class="ab" onclick="wTapAdd('${s}','${cat}')">Add</button></div>`;
+    });
+  });
+  h+=`</div>`;const w=document.createElement('div');w.innerHTML=h;
+  document.getElementById('wc').appendChild(w);document.getElementById('wc').scrollTop=99999;
+}
+function iMenuList(cats){
+  const list=cats||Object.keys(MENU);let h=`<div class="menu-list-ig">`;
+  list.forEach(cat=>{
+    const items=MENU[cat];if(!items)return;
+    h+=`<div class="mcat-hd-ig">${cat}</div>`;
+    items.forEach(item=>{
+      const s=sc(item.n),qid='iq_'+item.n.replace(/\W/g,'_');
+      if(!iQ[item.n])iQ[item.n]=1;
+      const dis=disabledItems.has(item.n)?'disabled':'';
+      h+=`<div class="mrow-ig ${dis}"><div class="mi-lbl"><div class="mi-n">${item.n}</div><div class="mi-p-ig">${priceLabel(item)}</div></div>
+        <div class="qc"><button class="qb-ig" onclick="iQC('${s}',-1,'${qid}')">−</button><span class="qn" id="${qid}">${iQ[item.n]}</span><button class="qb-ig" onclick="iQC('${s}',1,'${qid}')">+</button></div>
+        <button class="ab-ig" onclick="iTapAdd('${s}','${cat}')">Add</button></div>`;
+    });
+  });
+  h+=`</div>`;const w=document.createElement('div');w.innerHTML=h;
+  document.getElementById('ic').appendChild(w);document.getElementById('ic').scrollTop=99999;
+}
+function wQC(n,d,q){if(!wQ[n])wQ[n]=1;wQ[n]=Math.max(1,wQ[n]+d);const e=document.getElementById(q);if(e)e.textContent=wQ[n];}
+function iQC(n,d,q){if(!iQ[n])iQ[n]=1;iQ[n]=Math.max(1,iQ[n]+d);const e=document.getElementById(q);if(e)e.textContent=iQ[n];}
+
+// ── ADD ITEMS ──
+function wTapAdd(name,cat){
+  const item=findItem(name);if(!item)return;
+  if(disabledItems.has(name)){wBot(`❌ Sorry, *${name}* is currently unavailable.`);return;}
+  const qty=wQ[name]||1;
+  if(item.hasMeal&&item.meal){
+    wPending={name,cat,qty};
+    const c=document.getElementById('wc'),w=document.createElement('div');
+    w.innerHTML=`<div class="br bot"><div class="opc"><div class="opc-t">🍔 Choose type for <b>${name}</b></div>
+      <div class="opc-r"><span class="opc-n">Sandwich only</span><div style="display:flex;align-items:center;gap:5px;"><span class="opc-pr">QR ${item.sandwich}</span><button class="opc-pk" onclick="wPickOpt('sandwich',${item.sandwich})">Pick</button></div></div>
+      <div class="opc-r"><span class="opc-n">Meal (drink + fries)</span><div style="display:flex;align-items:center;gap:5px;"><span class="opc-pr">QR ${item.meal}</span><button class="opc-pk" onclick="wPickOpt('meal',${item.meal})">Pick</button></div></div>
+    </div></div>${wQR(['⬅️ Back'])}`;
+    c.appendChild(w);c.scrollTop=99999;return;
+  }
+  if(item.hasSizes){
+    wPending={name,cat,qty};
+    const c=document.getElementById('wc'),w=document.createElement('div');
+    w.innerHTML=`<div class="br bot"><div class="opc"><div class="opc-t">🧊 Size for <b>${name}</b></div>
+      <div class="opc-r"><span class="opc-n">Regular</span><div style="display:flex;align-items:center;gap:5px;"><span class="opc-pr">QR ${item.reg}</span><button class="opc-pk" onclick="wPickOpt('regular',${item.reg})">Pick</button></div></div>
+      <div class="opc-r"><span class="opc-n">Large</span><div style="display:flex;align-items:center;gap:5px;"><span class="opc-pr">QR ${item.large}</span><button class="opc-pk" onclick="wPickOpt('large',${item.large})">Pick</button></div></div>
+    </div></div>${wQR(['⬅️ Back'])}`;
+    c.appendChild(w);c.scrollTop=99999;return;
+  }
+  wDoAdd(name,item.p,cat,qty,'');
+}
+function wPickOpt(lbl,p){if(!wPending)return;wDoAdd(wPending.name,p,wPending.cat,wPending.qty,lbl);wPending=null;}
+
+function iTapAdd(name,cat){
+  const item=findItem(name);if(!item)return;
+  if(disabledItems.has(name)){iBot(`❌ Sorry, ${name} is currently unavailable.`);return;}
+  const qty=iQ[name]||1;
+  if(item.hasMeal&&item.meal){
+    iPending={name,cat,qty};
+    const c=document.getElementById('ic'),w=document.createElement('div');
+    w.innerHTML=`<div class="br bot"><div class="opc-ig"><div class="opc-t">🍔 Choose type for <b>${name}</b></div>
+      <div class="opc-r"><span class="opc-n">Sandwich only</span><div style="display:flex;align-items:center;gap:5px;"><span class="opc-pr-ig">QR ${item.sandwich}</span><button class="opc-pk-ig" onclick="iPickOpt('sandwich',${item.sandwich})">Pick</button></div></div>
+      <div class="opc-r"><span class="opc-n">Meal (drink + fries)</span><div style="display:flex;align-items:center;gap:5px;"><span class="opc-pr-ig">QR ${item.meal}</span><button class="opc-pk-ig" onclick="iPickOpt('meal',${item.meal})">Pick</button></div></div>
+    </div></div>${iQR(['⬅️ Back'])}`;
+    c.appendChild(w);c.scrollTop=99999;return;
+  }
+  if(item.hasSizes){
+    iPending={name,cat,qty};
+    const c=document.getElementById('ic'),w=document.createElement('div');
+    w.innerHTML=`<div class="br bot"><div class="opc-ig"><div class="opc-t">🧊 Size for <b>${name}</b></div>
+      <div class="opc-r"><span class="opc-n">Regular</span><div style="display:flex;align-items:center;gap:5px;"><span class="opc-pr-ig">QR ${item.reg}</span><button class="opc-pk-ig" onclick="iPickOpt('regular',${item.reg})">Pick</button></div></div>
+      <div class="opc-r"><span class="opc-n">Large</span><div style="display:flex;align-items:center;gap:5px;"><span class="opc-pr-ig">QR ${item.large}</span><button class="opc-pk-ig" onclick="iPickOpt('large',${item.large})">Pick</button></div></div>
+    </div></div>${iQR(['⬅️ Back'])}`;
+    c.appendChild(w);c.scrollTop=99999;return;
+  }
+  iDoAdd(name,item.p,cat,qty,'');
+}
+function iPickOpt(lbl,p){if(!iPending)return;iDoAdd(iPending.name,p,iPending.cat,iPending.qty,lbl);iPending=null;}
+
+function wDoAdd(name,price,cat,qty,lbl){
+  const label=lbl?`${name} (${lbl})`:name;
+  const ex=wCart.find(i=>i.n===label);if(ex)ex.q+=qty;else wCart.push({n:label,p:price,q:qty,cat});
+  wTyp();
+  setTimeout(()=>{
+    wRmTyp();const total=wCart.reduce((s,i)=>s+i.p*i.q,0);
+    wBot(`✅ *${label}* ×${qty} added!\nCart total: *QR ${total}*`);
+    const up=UPSELL[cat];
+    if(up&&!wCart.find(i=>i.n.includes(up.n.split(' ')[0]))){
+      const c=document.getElementById('wc'),w=document.createElement('div');
+      w.innerHTML=`<div class="br bot"><div class="upc"><div class="upc-t">🔥 Customers also love…</div>
+        <div class="upc-i">${up.emoji} ${up.n}${up.note?' ('+up.note+')':''} — QR ${up.p}</div>
+        ${wQR(['✅ Yes, add it!','❌ No thanks','➕ Add more','🛒 View cart','✅ Checkout'])}</div></div>`;
+      c.appendChild(w);c.scrollTop=99999;
+      wCO._upsell={n:`${up.n}${up.note?' ('+up.note+')':''}`,p:up.p};
+    } else {
+      const c=document.getElementById('wc'),w=document.createElement('div');
+      w.innerHTML=wQR(['➕ Add more','🛒 View cart','✅ Checkout']);c.appendChild(w);c.scrollTop=99999;
+    }
+  },600);
+}
+function iDoAdd(name,price,cat,qty,lbl){
+  const label=lbl?`${name} (${lbl})`:name;
+  const ex=iCart.find(i=>i.n===label);if(ex)ex.q+=qty;else iCart.push({n:label,p:price,q:qty,cat});
+  iTyp();
+  setTimeout(()=>{
+    iRmTyp();const total=iCart.reduce((s,i)=>s+i.p*i.q,0);
+    iBot(`✅ ${label} ×${qty} added!\nCart total: QR ${total}`);
+    const up=UPSELL[cat];
+    if(up&&!iCart.find(i=>i.n.includes(up.n.split(' ')[0]))){
+      const c=document.getElementById('ic'),w=document.createElement('div');
+      w.innerHTML=`<div class="br bot"><div class="upc-ig"><div class="upc-t-ig">🔥 Customers also love…</div>
+        <div class="upc-i">${up.emoji} ${up.n}${up.note?' ('+up.note+')':''} — QR ${up.p}</div>
+        ${iQR(['✅ Yes, add it!','❌ No thanks','Add more','View cart','Checkout'])}</div></div>`;
+      c.appendChild(w);c.scrollTop=99999;
+      iCO._upsell={n:`${up.n}${up.note?' ('+up.note+')':''}`,p:up.p};
+    } else {
+      const c=document.getElementById('ic'),w=document.createElement('div');
+      w.innerHTML=iQR(['Add more','View cart','Checkout']);c.appendChild(w);c.scrollTop=99999;
+    }
+  },600);
+}
+
+// ── CART ──
+function wCartSummary(){
+  if(!wCart.length){wBot('🛒 Cart empty! Browse first 😊',wQR(['📋 Full Menu']));return;}
+  const total=wCart.reduce((s,i)=>s+i.p*i.q,0);
+  const rows=wCart.map(i=>`<div class="ob-r"><span>${i.n} ×${i.q}</span><span>QR ${i.p*i.q}</span></div>`).join('');
+  const c=document.getElementById('wc'),w=document.createElement('div');
+  w.innerHTML=`<div class="br bot"><div class="ob"><div class="ob-t">🛒 Your Cart</div>${rows}
+    <div class="ob-tot"><span>Total</span><span>QR ${total}</span></div>
+    <button class="pb-wa" onclick="wRespond('Checkout')">✅ Checkout</button>
+  </div></div>${wQR(['➕ Add more','❌ Clear cart'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+function iCartSummary(){
+  if(!iCart.length){iBot('Cart empty!',iQR(['Full Menu']));return;}
+  const total=iCart.reduce((s,i)=>s+i.p*i.q,0);
+  const rows=iCart.map(i=>`<div class="ob-r"><span>${i.n} ×${i.q}</span><span>QR ${i.p*i.q}</span></div>`).join('');
+  const c=document.getElementById('ic'),w=document.createElement('div');
+  w.innerHTML=`<div class="br bot"><div class="ob-ig"><div class="ob-t">🛒 Your Cart</div>${rows}
+    <div class="ob-tot-ig"><span>Total</span><span>QR ${total}</span></div>
+    <button class="pb-ig" onclick="iRespond('Checkout')">✅ Checkout</button>
+  </div></div>${iQR(['Add more','Clear cart'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+
+// ── BRANCH PICKERS ──
+function wShowBranches(){
+  const c=document.getElementById('wc'),w=document.createElement('div');
+  const rows=BRANCHES.map(b=>`<div class="brr"><div><div class="br-n">🏬 ${b.name}</div><div class="br-s">${b.addr}<br>${b.hours}</div></div>
+    <button class="br-pk" onclick="wRespond('BRANCH:${b.name}')">Select</button></div>`).join('');
+  w.innerHTML=`<div class="br bot"><div class="brc"><div style="font-size:10px;font-weight:700;padding:7px 10px 4px;background:#f8f8f8;color:#555;border-bottom:.5px solid #eee;">📍 Select Branch</div>${rows}</div></div>${wQR(['⬅️ Back'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+function iShowBranches(){
+  const c=document.getElementById('ic'),w=document.createElement('div');
+  const rows=BRANCHES.map(b=>`<div class="brr-ig"><div><div class="br-n">🏬 ${b.name}</div><div class="br-s">${b.addr}<br>${b.hours}</div></div>
+    <button class="br-pk-ig" onclick="iRespond('BRANCH:${b.name}')">Select</button></div>`).join('');
+  w.innerHTML=`<div class="br bot"><div class="brc-ig"><div style="font-size:10px;font-weight:700;padding:7px 10px 4px;color:#555;">📍 Select Branch</div>${rows}</div></div>${iQR(['⬅️ Back'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+
+// ── ORDER SUMMARIES ──
+function wShowSummary(){
+  const co=wCO,total=wCart.reduce((s,i)=>s+i.p*i.q,0);
+  const rows=wCart.map(i=>`<div class="ob-r"><span>${i.n} ×${i.q}</span><span>QR ${i.p*i.q}</span></div>`).join('');
+  let meta=`<div class="ob-m">📦 ${co.type}`;
+  if(co.branch)meta+=` · 🏬 ${co.branch}`;if(co.table)meta+=` · Table: ${co.table}`;
+  if(co.name)meta+=` · ${co.name}`;if(co.phone)meta+=` · ${co.phone}`;
+  if(co.address)meta+=`<br>📍 ${co.address}`;meta+=`</div><div class="ob-m">💳 ${co.payment}</div>`;
+  const c=document.getElementById('wc'),w=document.createElement('div');
+  w.innerHTML=`<div class="br bot"><div class="ob"><div class="ob-t">📋 Order Summary</div>${meta}${rows}
+    <div class="ob-tot"><span>Total</span><span>QR ${total}</span></div>
+    <button class="pb-wa" onclick="wRespond('CONFIRM')">✅ Confirm Order</button>
+  </div></div>${wQR(['❌ Cancel'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+function iShowSummary(){
+  const co=iCO,total=iCart.reduce((s,i)=>s+i.p*i.q,0);
+  const rows=iCart.map(i=>`<div class="ob-r"><span>${i.n} ×${i.q}</span><span>QR ${i.p*i.q}</span></div>`).join('');
+  let meta=`<div class="ob-m">📦 ${co.type}`;
+  if(co.branch)meta+=` · 🏬 ${co.branch}`;if(co.table)meta+=` · Table: ${co.table}`;
+  if(co.name)meta+=` · ${co.name}`;if(co.phone)meta+=` · ${co.phone}`;
+  if(co.address)meta+=`<br>📍 ${co.address}`;meta+=`</div><div class="ob-m">💳 ${co.payment}</div>`;
+  const c=document.getElementById('ic'),w=document.createElement('div');
+  w.innerHTML=`<div class="br bot"><div class="ob-ig"><div class="ob-t">📋 Order Summary</div>${meta}${rows}
+    <div class="ob-tot-ig"><span>Total</span><span>QR ${total}</span></div>
+    <button class="pb-ig" onclick="iRespond('CONFIRM')">✅ Confirm Order</button>
+  </div></div>${iQR(['❌ Cancel'])}`;
+  c.appendChild(w);c.scrollTop=99999;
+}
+
+// ── MAIN ROUTER ──
+function wRespond(msg){
+  const t=msg.trim().toLowerCase();wUsr(msg);wTyp();
+  setTimeout(()=>{
+    wRmTyp();
+    if(t==='⬅️ back'||t==='back'){
+      wCO.step=null;wPending=null;wCO._upsell=null;wRES.step=null;
+      wBot('No problem!',wQR(['📋 Full Menu','🪑 Book a Table','📍 Branches','🚗 Delivery','🛒 My Cart']));return;
+    }
+    // reservation flow takes priority when active
+    if(wRES.step){wDoReservation(t,msg);return;}
+    // upsell intercept
+    if(wCO._upsell&&!wCO.step){
+      const up=wCO._upsell;
+      if(t.includes('yes')||t.includes('add it')){wCO._upsell=null;wCart.push({n:up.n,p:up.p,q:1,cat:'upsell'});wBot(`✅ *${up.n}* added! 🎉`,wQR(['➕ Add more','🛒 View cart','✅ Checkout']));}
+      else{wCO._upsell=null;wBot('No worries! 😊',wQR(['➕ Add more','🛒 View cart','✅ Checkout']));}
+      return;
+    }
+    if(wCO.step){wDoCheckout(t,msg);return;}
+    const kw=getKeywordResponse(t);
+    if(kw){
+      if(kw.type==='cat'){wBot(`Here's our *${kw.cat}* section 👇`);wMenuList([kw.cat]);}
+      else if(kw.type==='menu'){wBot("Here's our full menu 👇");wMenuList(null);}
+      else if(kw.type==='cart'){wCartSummary();}
+      else if(kw.type==='checkout'){
+        if(!wCart.length){wBot('🛒 Cart empty!',wQR(['📋 Full Menu']));return;}
+        wCO.step='type';wBot('Order type?',wQR(['🍽 Dine-in','🛍 Pickup','🚗 Delivery','⬅️ Back']));
+      } else {keywordReply(kw.type,'wa');}
+      return;
+    }
+    if(t.includes('book a table')||t.includes('book table')){wStartReservation();return;}
+    if(t.includes('add more')){wBot('Which category?',wQR(['🥩 Beef','🍗 Chicken','🍟 Appetizers','🥗 Salads','☕ Hot Drinks','🧊 Cold Drinks','🍦 Ice Cream']));}
+    else if(t==='clear cart'){wCart=[];wBot('🗑️ Cart cleared!',wQR(['📋 Full Menu']));}
+    else if(t.includes('start order')||t.includes('order now')){
+      if(!wCart.length){wBot('Browse the menu first!',wQR(['📋 Full Menu']));return;}
+      wCO.step='type';wBot('Order type?',wQR(['🍽 Dine-in','🛍 Pickup','🚗 Delivery','⬅️ Back']));
+    } else {
+      wBot("I'm not sure about that 😅\nTry: menu, reservation, branches, delivery or contact.",
+        wQR(['📋 Full Menu','🪑 Book a Table','📍 Branches','🚗 Delivery']));
+    }
+  },750);
+}
+
+function iRespond(msg){
+  const t=msg.trim().toLowerCase();iUsr(msg);iTyp();
+  setTimeout(()=>{
+    iRmTyp();
+    if(t==='⬅️ back'||t==='back'){
+      iCO.step=null;iPending=null;iCO._upsell=null;iRES.step=null;
+      iBot('No problem!',iQR(['Full Menu','Book a Table','Branches','Delivery','Cart']));return;
+    }
+    if(iRES.step){iDoReservation(t,msg);return;}
+    if(iCO._upsell&&!iCO.step){
+      const up=iCO._upsell;
+      if(t.includes('yes')||t.includes('add it')){iCO._upsell=null;iCart.push({n:up.n,p:up.p,q:1,cat:'upsell'});iBot(`✅ ${up.n} added! 🎉`,iQR(['Add more','View cart','Checkout']));}
+      else{iCO._upsell=null;iBot('No worries! 😊',iQR(['Add more','View cart','Checkout']));}
+      return;
+    }
+    if(iCO.step){iDoCheckout(t,msg);return;}
+    const kw=getKeywordResponse(t);
+    if(kw){
+      if(kw.type==='cat'){iBot(`${kw.cat} menu 👇`);iMenuList([kw.cat]);}
+      else if(kw.type==='menu'){iBot('Full menu below 👇');iMenuList(null);}
+      else if(kw.type==='cart'){iCartSummary();}
+      else if(kw.type==='checkout'){
+        if(!iCart.length){iBot('Cart empty!',iQR(['Full Menu']));return;}
+        iCO.step='type';iBot('Order type?',iQR(['🍽 Dine-in','🛍 Pickup','🚗 Delivery','⬅️ Back']));
+      } else {keywordReply(kw.type,'ig');}
+      return;
+    }
+    if(t.includes('book a table')||t.includes('book table')){iStartReservation();return;}
+    if(t.includes('add more')){iBot('Which category?',iQR(['🥩 Beef','🍗 Chicken','🍟 Appetizers','🥗 Salads','☕ Hot Drinks','🧊 Cold Drinks','🍦 Ice Cream']));}
+    else if(t==='clear cart'){iCart=[];iBot('🗑️ Cart cleared!',iQR(['Full Menu']));}
+    else{iBot("Not sure about that 😅\nTry: menu, reservation, branches or delivery!",iQR(['Full Menu','Book a Table','Branches','Delivery']));}
+  },750);
+}
+
+// ── CHECKOUT FLOWS ──
+function wDoCheckout(t,msg){
+  const co=wCO;
+  if(t==='❌ cancel'||t==='cancel'){Object.assign(wCO,{step:null,name:'',phone:'',type:'',branch:'',address:'',table:'',payment:'',_upsell:null});wBot('Cancelled.',wQR(['📋 Full Menu']));return;}
+  if(co.step==='type'){
+    if(t.includes('dine')){co.type='Dine-in';co.step='branch';wShowBranches();}
+    else if(t.includes('pickup')||t.includes('pick')){co.type='Pickup';co.step='branch';wShowBranches();}
+    else if(t.includes('delivery')){co.type='Delivery';co.step='name';wBot('Your name please?',wQR(['⬅️ Back']));}
+    else wBot('Please choose:',wQR(['🍽 Dine-in','🛍 Pickup','🚗 Delivery','⬅️ Back']));
+  } else if(co.step==='branch'){
+    if(msg.startsWith('BRANCH:')){co.branch=msg.replace('BRANCH:','').trim();
+      if(co.type==='Dine-in'){co.step='table';wBot('Table number? (e.g. *T5*)',wQR(['⬅️ Back']));}
+      else{co.step='name';wBot('Your name for pickup?',wQR(['⬅️ Back']));}}
+    else if(t.includes('back')){co.step='type';wBot('Order type?',wQR(['🍽 Dine-in','🛍 Pickup','🚗 Delivery','⬅️ Back']));}
+    else wShowBranches();
+  } else if(co.step==='table'){co.table=msg;co.step='payment';wBot('Payment method?',wQR(['💵 Cash','💳 Card','⬅️ Back']));}
+  else if(co.step==='name'){co.name=msg;
+    if(co.type==='Delivery'){co.step='phone';wBot('Phone number?',wQR(['⬅️ Back']));}
+    else{co.step='payment';wBot('Payment method?',wQR(['💵 Cash','💳 Card','⬅️ Back']));}}
+  else if(co.step==='phone'){co.phone=msg;co.step='address';wBot('Delivery address?',wQR(['⬅️ Back']));}
+  else if(co.step==='address'){co.address=msg;co.step='payment';wBot('Payment method?',wQR(['💵 Cash','💳 Card','⬅️ Back']));}
+  else if(co.step==='payment'){
+    if(t.includes('cash'))co.payment='Cash 💵';else if(t.includes('card'))co.payment='Card 💳';
+    else{wBot('Please choose:',wQR(['💵 Cash','💳 Card','⬅️ Back']));return;}
+    co.step='confirm';wShowSummary();
+  } else if(co.step==='confirm'){
+    if(t==='confirm'||t.includes('confirm order')){
+      orderIdCounter++;const id='JR-'+orderIdCounter;
+      const orderData={id,items:[...wCart],co:{...co},ch:'wa',status:'new',time:now(),total:wCart.reduce((s,i)=>s+i.p*i.q,0)};
+      placeOrder(orderData);wCart=[];
+      Object.assign(wCO,{step:null,name:'',phone:'',type:'',branch:'',address:'',table:'',payment:'',_upsell:null});
+      wBot(`🎉 *Order Confirmed!*\nOrder ID: *${id}*\n\nThank you! We'll notify you when it's ready 🙌`,wQR(['📋 Menu','🪑 Book a Table']));
+    } else {Object.assign(wCO,{step:null,name:'',phone:'',type:'',branch:'',address:'',table:'',payment:'',_upsell:null});wBot('Cancelled.',wQR(['📋 Full Menu']));}
+  }
+}
+function iDoCheckout(t,msg){
+  const co=iCO;
+  if(t==='❌ cancel'||t==='cancel'){Object.assign(iCO,{step:null,name:'',phone:'',type:'',branch:'',address:'',table:'',payment:'',_upsell:null});iBot('Cancelled.',iQR(['Full Menu']));return;}
+  if(co.step==='type'){
+    if(t.includes('dine')){co.type='Dine-in';co.step='branch';iShowBranches();}
+    else if(t.includes('pickup')||t.includes('pick')){co.type='Pickup';co.step='branch';iShowBranches();}
+    else if(t.includes('delivery')){co.type='Delivery';co.step='name';iBot('Your name?',iQR(['⬅️ Back']));}
+    else iBot('Choose:',iQR(['🍽 Dine-in','🛍 Pickup','🚗 Delivery','⬅️ Back']));
+  } else if(co.step==='branch'){
+    if(msg.startsWith('BRANCH:')){co.branch=msg.replace('BRANCH:','').trim();
+      if(co.type==='Dine-in'){co.step='table';iBot('Table number?',iQR(['⬅️ Back']));}
+      else{co.step='name';iBot('Your name?',iQR(['⬅️ Back']));}}
+    else if(t.includes('back')){co.step='type';iBot('Order type?',iQR(['🍽 Dine-in','🛍 Pickup','🚗 Delivery','⬅️ Back']));}
+    else iShowBranches();
+  } else if(co.step==='table'){co.table=msg;co.step='payment';iBot('Payment?',iQR(['💵 Cash','💳 Card','⬅️ Back']));}
+  else if(co.step==='name'){co.name=msg;
+    if(co.type==='Delivery'){co.step='phone';iBot('Phone?',iQR(['⬅️ Back']));}
+    else{co.step='payment';iBot('Payment?',iQR(['💵 Cash','💳 Card','⬅️ Back']));}}
+  else if(co.step==='phone'){co.phone=msg;co.step='address';iBot('Delivery address?',iQR(['⬅️ Back']));}
+  else if(co.step==='address'){co.address=msg;co.step='payment';iBot('Payment?',iQR(['💵 Cash','💳 Card','⬅️ Back']));}
+  else if(co.step==='payment'){
+    if(t.includes('cash'))co.payment='Cash 💵';else if(t.includes('card'))co.payment='Card 💳';
+    else{iBot('Choose:',iQR(['💵 Cash','💳 Card','⬅️ Back']));return;}
+    co.step='confirm';iShowSummary();
+  } else if(co.step==='confirm'){
+    if(t==='confirm'||t.includes('confirm order')){
+      orderIdCounter++;const id='JR-'+orderIdCounter;
+      const orderData={id,items:[...iCart],co:{...co},ch:'ig',status:'new',time:now(),total:iCart.reduce((s,i)=>s+i.p*i.q,0)};
+      placeOrder(orderData);iCart=[];
+      Object.assign(iCO,{step:null,name:'',phone:'',type:'',branch:'',address:'',table:'',payment:'',_upsell:null});
+      iBot(`🎉 Order Confirmed!\nOrder ID: ${id}\n\nThank you! 🙌`,iQR(['Menu','Book a Table']));
+    } else {Object.assign(iCO,{step:null,name:'',phone:'',type:'',branch:'',address:'',table:'',payment:'',_upsell:null});iBot('Cancelled.',iQR(['Full Menu']));}
+  }
+}
+
+function wSend(){const i=document.getElementById('wi');const v=i.value.trim();if(!v)return;i.value='';wRespond(v);}
+function iSend(){const i=document.getElementById('ii');const v=i.value.trim();if(!v)return;i.value='';iRespond(v);}
+
+// ── ORDER & RESERVATION SYSTEM ──
+function placeOrder(order){ORDERS.unshift(order);renderDashboard();pushNotif({type:'order',data:order});}
+function placeReservation(res){RESERVATIONS.unshift(res);renderDashboard();pushNotif({type:'reservation',data:res});}
+
+function pushNotif(item){
+  const feed=document.getElementById('notif-feed');
+  const ni=document.createElement('div');ni.className='notif-item';
+  if(item.type==='order'){
+    const o=item.data;const itemNames=o.items.map(i=>i.n+' ×'+i.q).join(', ');
+    ni.innerHTML=`<div class="notif-dot" style="background:${o.ch==='wa'?'#25d366':'#e1306c'}"></div>
+      <div class="notif-text"><b>${o.id}</b> via ${o.ch==='wa'?'WhatsApp':'Instagram'}<br>
+      <span style="color:#888">${itemNames.substring(0,55)}${itemNames.length>55?'...':''}</span></div>
+      <div class="notif-time">${o.time}</div>`;
+  } else {
+    const r=item.data;
+    ni.innerHTML=`<div class="notif-dot" style="background:#7c3aed"></div>
+      <div class="notif-text"><b>${r.id}</b> — 🪑 Reservation<br>
+      <span style="color:#888">${r.name} · ${r.guests} guests · ${r.time} · ${r.branch}</span></div>
+      <div class="notif-time">${r.createdAt}</div>`;
+  }
+  feed.prepend(ni);
+}
+
+function updOrder(id,status){
+  const o=ORDERS.find(x=>x.id===id);if(!o)return;
+  o.status=status;renderDashboard();
+  const feed=document.getElementById('notif-feed');const ni=document.createElement('div');ni.className='notif-item';
+  const labels={prep:'Preparing 🍳',ready:'Ready ✅',done:'Completed 🎉'};
+  ni.innerHTML=`<div class="notif-dot" style="background:#f59e0b"></div>
+    <div class="notif-text"><b>${id}</b> — ${labels[status]||status}</div><div class="notif-time">${now()}</div>`;
+  feed.prepend(ni);
+}
+function updReservation(id,status){
+  const r=RESERVATIONS.find(x=>x.id===id);if(!r)return;
+  r.status=status;renderDashboard();
+  const feed=document.getElementById('notif-feed');const ni=document.createElement('div');ni.className='notif-item';
+  const labels={confirmed:'Confirmed ✅',seated:'Seated 🪑',noshow:'No Show 🚫',done:'Completed 🎉'};
+  ni.innerHTML=`<div class="notif-dot" style="background:#7c3aed"></div>
+    <div class="notif-text"><b>${id}</b> — ${labels[status]||status}</div><div class="notif-time">${now()}</div>`;
+  feed.prepend(ni);
+}
+
+function renderDashboard(){
+  const active=ORDERS.filter(o=>o.status!=='done').length;
+  const ready=ORDERS.filter(o=>o.status==='ready').length;
+  const waOrders=ORDERS.filter(o=>o.ch==='wa');
+  const igOrders=ORDERS.filter(o=>o.ch==='ig');
+  const totalRev=ORDERS.reduce((s,o)=>s+o.total,0);
+  const pendingRes=RESERVATIONS.filter(r=>r.status==='pending'||r.status==='confirmed').length;
+
+  document.getElementById('s-active').textContent=active;
+  document.getElementById('s-ready').textContent=ready;
+  document.getElementById('s-res').textContent=pendingRes;
+  document.getElementById('s-wa').textContent=waOrders.length;
+  document.getElementById('s-ig').textContent=igOrders.length;
+  document.getElementById('s-rev').textContent='QR '+totalRev;
+  document.getElementById('rev-today').textContent='QR '+totalRev;
+  document.getElementById('rev-orders').textContent=ORDERS.length;
+  document.getElementById('rev-avg').textContent='QR '+(ORDERS.length?Math.round(totalRev/ORDERS.length):0);
+  document.getElementById('rev-res-today').textContent=RESERVATIONS.length;
+  document.getElementById('order-count').textContent=ORDERS.length?`(${ORDERS.length})`:'';
+  document.getElementById('res-count').textContent=RESERVATIONS.length?`(${RESERVATIONS.length})`:'';
+
+  const tot=ORDERS.length||1;
+  const waPct=Math.round(waOrders.length/tot*100);
+  document.getElementById('wa-bar').style.width=waPct+'%';
+  document.getElementById('ig-bar').style.width=(100-waPct)+'%';
+  document.getElementById('wa-pct').textContent=waPct+'%';
+  document.getElementById('ig-pct').textContent=(100-waPct)+'%';
+
+  // reservations by branch chart
+  const branchCounts={};
+  RESERVATIONS.forEach(r=>{branchCounts[r.branch]=(branchCounts[r.branch]||0)+1;});
+  const maxBr=Math.max(1,...Object.values(branchCounts));
+  const bColors=['#7c3aed','#3797f0','#25d366','#e1306c','#f59e0b','#22c55e'];
+  let brHtml='';
+  Object.entries(branchCounts).sort((a,b)=>b[1]-a[1]).forEach(([br,count],idx)=>{
+    brHtml+=`<div class="bar-row"><span class="bar-lbl">${br.substring(0,9)}</span>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(count/maxBr*100)}%;background:${bColors[idx%bColors.length]};"></div></div>
+      <span class="bar-val">${count}</span></div>`;
+  });
+  document.getElementById('res-branch-chart').innerHTML=brHtml||'<div style="font-size:10px;color:#aaa;padding:4px">No reservations yet</div>';
+
+  // orders list
+  document.getElementById('orders-list').innerHTML=ORDERS.length
+    ?ORDERS.map(o=>`<div class="ocard">
+      <div class="ometa"><span class="oid">${o.id}</span>
+        <span class="obadge b-${o.status}">${{new:'🔴 New',prep:'🟡 Prep',ready:'🟢 Ready',done:'✅ Done'}[o.status]}</span></div>
+      <div class="oitems">${o.items.map(i=>i.n+' ×'+i.q).join(' · ')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;">
+        <div class="ochan ochan-${o.ch}">${o.ch==='wa'?'📱 WhatsApp':'📸 Instagram'}</div>
+        <div class="ototal">QR ${o.total}</div></div>
+      <div style="font-size:9px;color:#aaa;margin-top:1px;">${o.co.type}${o.co.branch?' · '+o.co.branch:''}${o.co.name?' · '+o.co.name:''}</div>
+      <div class="otime">${o.time}</div>
+      <div class="oacts">
+        <button class="oact p" onclick="updOrder('${o.id}','prep')">Preparing</button>
+        <button class="oact g" onclick="updOrder('${o.id}','ready')">Ready</button>
+        <button class="oact d" onclick="updOrder('${o.id}','done')">Done</button>
+      </div></div>`).join('')
+    :'<div style="padding:20px;text-align:center;color:#aaa;font-size:11px;">No orders yet.<br>Orders appear here in real-time.</div>';
+
+  // reservations list
+  document.getElementById('res-list').innerHTML=RESERVATIONS.length
+    ?RESERVATIONS.map(r=>`<div class="res-adm-card">
+      <div class="res-adm-top">
+        <span class="res-adm-id">${r.id}</span>
+        <span class="res-badge rb-${r.status}">${{pending:'🟡 Pending',confirmed:'🟢 Confirmed',seated:'🔵 Seated',done:'✅ Done',noshow:'⚠️ No Show'}[r.status]||r.status}</span>
+      </div>
+      <div class="res-adm-info">
+        👤 <b>${r.name}</b> &nbsp;·&nbsp; 👥 ${r.guests} guests<br>
+        📅 ${r.date} &nbsp;⏰ <b>${r.time}</b><br>
+        🏬 ${r.branch}<br>
+        ${r.ch==='wa'?'📱 WhatsApp':'📸 Instagram'} &nbsp;·&nbsp; 📞 ${r.phone}
+        ${r.notes?`<br>💬 <i>${r.notes}</i>`:''}
+      </div>
+      <div class="res-adm-acts">
+        <button class="res-act c" onclick="updReservation('${r.id}','confirmed')">Confirm</button>
+        <button class="res-act s" onclick="updReservation('${r.id}','seated')">Seated</button>
+        <button class="res-act n" onclick="updReservation('${r.id}','noshow')">No Show</button>
+        <button class="res-act d" onclick="updReservation('${r.id}','done')">Done</button>
+      </div></div>`).join('')
+    :'<div class="res-empty">No reservations yet.<br>Reservations from the bot appear here in real-time.</div>';
+}
+
+// ── MENU MANAGEMENT ──
+function renderMenuMgmt(){
+  let h='';
+  Object.entries(MENU).forEach(([cat,items])=>{
+    h+=`<div class="adm-mcat">${cat}</div>`;
+    items.forEach(item=>{
+      const isOff=disabledItems.has(item.n);
+      const price=item.hasMeal?`QR ${item.sandwich}+`:item.hasSizes?`QR ${item.reg}+`:`QR ${item.p}`;
+      h+=`<div class="adm-mrow">
+        <div class="adm-mi-info"><div class="adm-mi-name">${item.n}</div><div class="adm-mi-price">${price}</div></div>
+        <button class="tog ${isOff?'off':''}" onclick="toggleItem('${sc(item.n)}',this)"><div class="tog-k"></div></button>
+      </div>`;
+    });
+  });
+  document.getElementById('menu-mgmt').innerHTML=h;
+}
+function toggleItem(name,btn){
+  btn.classList.toggle('off');
+  if(disabledItems.has(name)){disabledItems.delete(name);
+    document.querySelectorAll('.mrow,.mrow-ig').forEach(row=>{if(row.querySelector('.mi-n')&&row.querySelector('.mi-n').textContent===name)row.classList.remove('disabled');});
+  } else {disabledItems.add(name);
+    document.querySelectorAll('.mrow,.mrow-ig').forEach(row=>{if(row.querySelector('.mi-n')&&row.querySelector('.mi-n').textContent===name)row.classList.add('disabled');});
+  }
+}
+
+// ── INIT ──
+(function init(){
+  setTimeout(()=>{
+    wBot(`👋 *Welcome to Junior's Qatar!* 🍔\nQatar's favourite family restaurant.\n\nHow can I help you today?`,
+      wQR(['📋 Full Menu','🪑 Book a Table','🥩 Beef','🍗 Chicken','📍 Branches','🚗 Delivery']));
+  },400);
+  setTimeout(()=>{
+    iBot(`Hey! 👋 Welcome to Junior's Qatar 🍔\nQatar's favourite family restaurant.\n\nHow can I help you?`,
+      iQR(['Full Menu','🪑 Book a Table','🥩 Beef','🍗 Chicken','Branches','Delivery']));
+  },400);
+  renderDashboard();renderMenuMgmt();
+})();
+</script>
+</body>
+</html>
